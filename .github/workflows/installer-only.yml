@@ -11,6 +11,15 @@ on:
         default: r2
         required: true
         type: string
+      installer_engine:
+        description: 'Installer engine (official = PortableApps.com 3.9.26 source; both = two installers)'
+        required: true
+        default: custom-nsis
+        type: choice
+        options:
+          - custom-nsis
+          - official
+          - both
 permissions:
   contents: write
 concurrency:
@@ -19,11 +28,12 @@ concurrency:
 jobs:
   repackage:
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     defaults:
       run:
         shell: pwsh
     env:
+      INSTALLER_ENGINE: ${{ inputs.installer_engine }}
       PYTHONUTF8: '1'
       PYTHONIOENCODING: utf-8
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -65,29 +75,39 @@ jobs:
           $zip = (Get-ChildItem -LiteralPath 'work/from_release' -Filter '*.zip' -File | Select-Object -First 1).FullName
           python scripts/validate.py inspect --zip "$zip" --dest work/repack
           if ($LASTEXITCODE -ne 0) { throw 'Original package structure/PE/hash inspection failed' }
+      - name: Prepare official installer metadata and help in reconstructed stage only
+        if: inputs.installer_engine != 'custom-nsis'
+        run: |
+          python scripts/installer_options.py work/repack/YTSagePortable
+          if ($LASTEXITCODE -ne 0) { throw 'Official preparation failed' }
       - name: Regenerate installer only via pinned shared Package Builder
         id: installer
         uses: vhick/Portable-Package-Builder@8bb85bdd4c9f6a75920d626b99a67d77539b509a # v1.1.1
         with:
           source-dir: work/repack/YTSagePortable
           output-dir: work/installer
-          engine: custom-nsis
+          engine: ${{ inputs.installer_engine }}
           running-exe: App\YTSage\YTSage.exe
           timeout-seconds: '900'
           package-revision: ${{ inputs.new_package_revision }}
       - name: Verify freshly generated installer
         env:
-          INSTALLER_FILE: ${{ steps.installer.outputs.custom-installer-file }}
-          INSTALLER_SHA: ${{ steps.installer.outputs.custom-installer-sha256 }}
+          CUSTOM_FILE: ${{ steps.installer.outputs.custom-installer-file }}
+          CUSTOM_SHA: ${{ steps.installer.outputs.custom-installer-sha256 }}
+          OFFICIAL_FILE: ${{ steps.installer.outputs.official-installer-file }}
+          OFFICIAL_SHA: ${{ steps.installer.outputs.official-installer-sha256 }}
+          PACKAGE_VERSION: ${{ steps.installer.outputs.app-version }}
+          PACKAGE_REVISION: ${{ inputs.new_package_revision }}
         run: |
-          ./scripts/validate_installer.ps1 -Path $env:INSTALLER_FILE -Sha256 $env:INSTALLER_SHA
+          python scripts/verify_selected_installers.py
+          if ($LASTEXITCODE -ne 0) { throw 'Selected installer validation failed' }
       - name: Dry-run shared publisher
         uses: vhick/portable-release-publisher@cb64f86ac2d8c67506db5832de07f9ff58cbeaeb # v1.1.1
         with:
           files: work/from_release/*.zip;work/installer/*.paf.exe
           tag: ${{ steps.tag.outputs.tag }}
           tag-prefix: portable-ytsage-
-          release-title: YTSage PortableApps installer-only ${{ inputs.new_package_revision }}
+          release-title: YTSage PortableApps installer-only ${{ inputs.new_package_revision }} (${{ inputs.installer_engine }})
           keep-releases: '3'
           prune: 'false'
           dry-run: 'true'
@@ -97,7 +117,7 @@ jobs:
           files: work/from_release/*.zip;work/installer/*.paf.exe
           tag: ${{ steps.tag.outputs.tag }}
           tag-prefix: portable-ytsage-
-          release-title: YTSage PortableApps installer-only ${{ inputs.new_package_revision }}
+          release-title: YTSage PortableApps installer-only ${{ inputs.new_package_revision }} (${{ inputs.installer_engine }})
           keep-releases: '3'
           prune: 'false'
           dry-run: 'false'

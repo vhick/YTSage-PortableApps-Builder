@@ -4,8 +4,10 @@ YTSage Portable (Community) - unofficial PortableApps-style distribution
 PortableApps ZIP: extract the complete YTSagePortable folder to a writable drive.
 Start YTSagePortable.exe at its root. Do not start App\YTSage\YTSage.exe
 because that bypasses the portable environment. PortableApps Platform users
-can refresh the menu. The installer is independently built with community NSIS,
-NOT the official PortableApps.com installer and NOT a certified package.
+can refresh the menu. Installers are community packages built with either independent NSIS or the
+PortableApps.com Installer 3.9.26 vendor source, depending on engine selection.
+Neither is an officially certified package. Verify the actual destination: the
+official engine may suggest the AppID folder YTSageCommunityPortable.
 
 Persistent data:
   Data\LocalAppData\YTSage\data\ytsage_config.json

@@ -57,7 +57,7 @@ EULAVersion=1
 
 [Version]
 PackageVersion={parts[0]}.{parts[1]}.{parts[2]}.0
-DisplayVersion={version} Community b1r6
+DisplayVersion={version} Community b1r7
 
 [Control]
 Icons=1
@@ -122,6 +122,8 @@ def main():
                 icon_sha256=sha(icon),
                 portable_strategy='child-localappdata-env-with-bundled-ffmpeg')
     (other/'BUILD-IDENTITY.json').write_text(json.dumps(meta,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+    from installer_options import prepare
+    prepare(OUT)
     print('Staged official YTSage',meta['version'],'under',OUT)
 if __name__=='__main__':
     try: main()

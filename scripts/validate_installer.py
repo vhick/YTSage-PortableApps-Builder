@@ -31,10 +31,10 @@ def parse_listing(text: str) -> list[str]:
             for m in re.finditer(r'(?m)^Path = (.+?)\r?$', text)]
 
 
-def matching_roots(paths: list[str]) -> set[str]:
+def matching_roots(paths: list[str], required=REQUIRED) -> set[str]:
     """Require every mandatory file in the SAME NSIS-staged payload subtree."""
     roots = None
-    for suffix in REQUIRED:
+    for suffix in required:
         suffix = suffix.casefold()
         candidates = set()
         for raw in paths:
@@ -49,17 +49,24 @@ def matching_roots(paths: list[str]) -> set[str]:
     return roots or set()
 
 
-def validate_listing(listing: str) -> str:
+def validate_listing(listing: str, engine='custom-nsis') -> str:
     if not re.search(r'(?im)^Type\s*=\s*Nsis(?:\s|$)', listing):
         raise ValueError('7-Zip did not identify this executable as an NSIS archive')
     paths = parse_listing(listing)
-    roots = matching_roots(paths)
+    if engine not in ('custom-nsis', 'official'):
+        raise ValueError('Unexpected engine')
+    required = REQUIRED + ('help.html',) if engine == 'official' else REQUIRED
+    roots = matching_roots(paths, required)
     if not roots:
         found = ', '.join(sorted(paths)[:12])
         raise ValueError('Installer archive missing a complete YTSagePortable staged '
                          'payload (launcher, AppInfo, app, FFmpeg or build identity). '
                          'First entries: ' + found)
-    return min(roots, key=len)
+    root = min(roots, key=len)
+    prefix = (root + '/' if root else '') + 'data/'
+    if any(p.casefold().startswith(prefix) for p in paths):
+        raise ValueError('Unexpected embedded Data payload')
+    return root
 
 
 def pe_header(path: Path):
@@ -100,7 +107,7 @@ def run_7z(seven: str, verb: str, path: Path) -> str:
     return completed.stdout
 
 
-def verify(path: Path, digest: str):
+def verify(path: Path, digest: str, engine='custom-nsis'):
     if not path.is_file() or path.stat().st_size < 1_000_000:
         raise ValueError('Missing or implausibly small NSIS installer')
     if not path.name.lower().endswith('.paf.exe'):
@@ -114,8 +121,8 @@ def verify(path: Path, digest: str):
     pe_header(path)
     seven = get_7zip()
     run_7z(seven, 't', path)
-    root = validate_listing(run_7z(seven, 'l', path))
-    print(f'STATIC VALIDATED NSIS INSTALLER: {path} SHA256={actual}')
+    root = validate_listing(run_7z(seven, 'l', path), engine)
+    print(f'STATIC VALIDATED {engine} INSTALLER: {path} SHA256={actual}')
     print(f'7-Zip NSIS payload root: {root or "(archive root)"}')
     print('NOT TESTED: actual installer execution, upgrade, rollback, GUI and Data protection')
 

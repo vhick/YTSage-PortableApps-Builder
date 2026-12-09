@@ -1,4 +1,5 @@
 """Repackage only signed-off, same-repository ZIP packages; no rebuild of upstream."""
+from installer_options import selected
 import hashlib
 import os
 from pathlib import Path
@@ -8,7 +9,9 @@ import sys
 def main():
     source=os.environ['SOURCE_RELEASE']
     revision=os.environ['NEW_REV']
-    if not re.fullmatch(r'portable-ytsage-v\d+\.\d+\.\d+-b1r[1-9][0-9]*-u[0-9a-f]{8}-b[0-9a-f]{8}',source):
+    engine=os.getenv('INSTALLER_ENGINE','custom-nsis')
+    selected(engine)
+    if not re.fullmatch(r'portable-ytsage-v\d+\.\d+\.\d+-b1r[1-9][0-9]*-u[0-9a-f]{8}-b[0-9a-f]{8}(?:-e(?:custom-nsis|official|both))?',source):
         raise ValueError('Use a full builder-managed YTSage release tag (b1r1 or newer), not another project/repack tag')
     if not re.fullmatch(r'r[2-9][0-9]*',revision):
         raise ValueError('New package revision must be r2, r3, etc.')
@@ -16,7 +19,7 @@ def main():
     if action=='tag':
         sha=os.environ['GITHUB_SHA']
         if not re.fullmatch(r'[0-9a-fA-F]{40}',sha):raise ValueError('Missing builder commit')
-        tag=f'{source}-installer-{revision}-b{sha[:8].lower()}'
+        tag=f'{source}-installer-{revision}-b{sha[:8].lower()}-e{engine}'
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:f.write('tag='+tag+'\n')
         print('New independent release:',tag)
         return

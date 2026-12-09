@@ -2,6 +2,7 @@
 """Resolve a GitHub YTSage stable release and its official FFmpeg portable binary.
 Refuse assets without vendor-published SHA256 or an explicitly reviewed pinned hash.
 """
+from installer_options import selected
 import hashlib
 import json
 import os
@@ -78,7 +79,8 @@ def resolve_commit(tag):
         obj = api('/git/tags/' + obj['sha']).get('object', {})
     raise ValueError('Unexpected deeply nested annotated tag')
 
-def resolve(version):
+def resolve(version, engine="custom-nsis"):
+    selected(engine)
     release = select_release(version)
     tag = release['tag_name']
     version_str = tag[1:]
@@ -103,16 +105,17 @@ def resolve(version):
     return dict(tag=tag, version=version_str, upstream_commit=commit,
                 upstream_asset=name, upstream_asset_url=url,
                 upstream_asset_sha256=digest.lower(), upstream_asset_size=asset['size'],
-                upstream_release_id=release['id'], builder_revision='b1r6',
+                upstream_release_id=release['id'], builder_revision='b1r7',
                 packaging_revision='r1', package_builder='vhick/Portable-Package-Builder@v1.1.1',
                 release_publisher='vhick/portable-release-publisher@v1.1.1',
                 package_builder_commit='8bb85bdd4c9f6a75920d626b99a67d77539b509a',
                 release_publisher_commit='cb64f86ac2d8c67506db5832de07f9ff58cbeaeb',
-                installer_engine='custom-nsis', source='official-developer-ffmpeg-portable-zip')
+                installer_engine=engine, source='official-developer-ffmpeg-portable-zip')
 
 def main():
     version = os.getenv('UPSTREAM_VERSION', 'latest').strip() or 'latest'
-    result = resolve(version)
+    engine = os.getenv("INSTALLER_ENGINE", "custom-nsis")
+    result = resolve(version, engine)
     folder = Path('work')
     folder.mkdir(exist_ok=True)
     (folder / 'upstream.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
@@ -122,7 +125,7 @@ def main():
         raise ValueError('Expected a real builder GITHUB_SHA commit')
     short_builder = builder_sha[:8].lower()
     short_upstream = result['upstream_commit'][:8]
-    tag = f'portable-ytsage-v{package_version}-b1r6-u{short_upstream}-b{short_builder}'
+    tag = f'portable-ytsage-v{package_version}-b1r7-u{short_upstream}-b{short_builder}-e{engine}'
     with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8', newline='\n') as out:
         for key, value in (('tag', tag), ('upstream_tag', result['tag']),
                            ('upstream_sha', result['upstream_commit']), ('version', package_version)):

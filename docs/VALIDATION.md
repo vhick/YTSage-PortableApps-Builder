@@ -1,3 +1,11 @@
+# Current revision b1r7 — installer engine selection
+
+USER-CONFIRMED: b1r6 works, as reported by the user on 2026-12-09. The scope of that confirmation is not a full runtime acceptance matrix.
+STATIC-VALIDATED: b1r7 23 tests passed, one Windows-only test skipped; both workflows YAML-checked. The new tests cover engine options, distinct release tags, legacy ZIP stage preparation without changing Data or AppID, required official help, rejection of embedded Data, and exact selected output sets. Installer payload tests use synthetic listings; output-selection tests use mocks, not compiled installers.
+NOT YET VERIFIED: b1r7 Windows build, real official-source compilation, actual NSIS listing for YTSage, official or both-mode publication, interactive install, upgrade and rollback. Keep b1r6 as the known-working fallback. See B1R7-UPDATE.md.
+
+## Historical b1r6 evidence (retained)
+
 Current revision b1r6 — 2026-12-09
 ==================================
 SOURCE-INSPECTED: v5.7.8 tagged Windows workflow, constants, FFmpeg and

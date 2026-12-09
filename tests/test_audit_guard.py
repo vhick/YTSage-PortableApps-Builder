@@ -106,7 +106,7 @@ class AuditGuardTests(unittest.TestCase):
             workflow = (ROOT/'.github/workflows'/name).read_text(encoding='utf-8')
             self.assertIn('vhick/Portable-Package-Builder@8bb85bdd4c9f6a75920d626b99a67d77539b509a # v1.1.1', workflow)
             self.assertEqual(workflow.count('vhick/portable-release-publisher@cb64f86ac2d8c67506db5832de07f9ff58cbeaeb # v1.1.1'), 2)
-            self.assertIn('engine: custom-nsis',workflow)
+            self.assertIn('engine: ${{ inputs.installer_engine }}',workflow)
             self.assertIn('outputs.custom-installer-file',workflow)
             self.assertIn('outputs.custom-installer-sha256',workflow)
             self.assertIn(r'running-exe: App\YTSage\YTSage.exe',workflow)
