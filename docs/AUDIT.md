@@ -1,4 +1,6 @@
-# YTSage v5.6.0 PortableApps-specific upstream audit
+# YTSage PortableApps-specific upstream audit (historical v5.6.0 baseline)
+
+For the current v5.7.8 / b1r6 audit and pinned action updates, see `B1R6-UPDATE.md`. The following is the original audit, retained as historical evidence.
 
 Status: **SOURCE-INSPECTED** via canonical upstream GitHub v5.6.0 sources and
 release build definitions on 2026-11-10. Later upstream versions MUST be

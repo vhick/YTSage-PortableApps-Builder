@@ -57,7 +57,7 @@ EULAVersion=1
 
 [Version]
 PackageVersion={parts[0]}.{parts[1]}.{parts[2]}.0
-DisplayVersion={version} Community b1r5
+DisplayVersion={version} Community b1r6
 
 [Control]
 Icons=1
@@ -81,7 +81,7 @@ def main():
     if OUT.exists(): shutil.rmtree(OUT)
     app=OUT/'App/YTSage'; app.mkdir(parents=True)
     safe_extract(Path('work')/meta['upstream_asset'],app)
-    # Official ZIP is flat in the audited 5.6.0 workflow. No guessing about nested archives.
+    # Both reviewed cx_Freeze and Nuitka Windows workflows produce flat ZIPs.
     official=app/f'YTSage-v{meta["version"]}-ffmpeg.exe'
     if not official.is_file(): raise ValueError('Upstream FFmpeg executable missing or upstream layout changed')
     official.rename(app/'YTSage.exe')
@@ -108,6 +108,11 @@ def main():
     shutil.copy2(ROOT/'docs/RUNTIME-ACCEPTANCE.md',other/'RUNTIME-ACCEPTANCE.txt')
     readme=ROOT/'docs/PORTABLE-PACKAGE-README.md'
     shutil.copy2(readme,OUT/'README.txt')
+    audit = json.loads(Path('work/source-audit.json').read_text(encoding='utf-8'))
+    for filename, digest in audit['audited_source_sha256'].items():
+        if sha(up/filename) != digest:
+            raise ValueError('Audited source changed after portability audit: '+filename)
+    meta.update(audit)
     meta.update(builder_commit=os.environ.get('GITHUB_SHA',''),
                 source_pyproject_sha256=sha(up/'pyproject.toml'),
                 source_license_sha256=sha(up/'LICENSE'),

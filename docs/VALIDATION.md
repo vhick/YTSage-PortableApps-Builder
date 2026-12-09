@@ -1,3 +1,22 @@
+Current revision b1r6 — 2026-12-09
+==================================
+SOURCE-INSPECTED: v5.7.8 tagged Windows workflow, constants, FFmpeg and
+configuration modules; v5.6.5 tagged legacy build definition; both shared
+v1.1.1 action.yml interfaces and shared Package Builder NSIS source.
+USER-CONFIRMED: b1r5 worked previously (2026-11-10), not a b1r6 runtime result.
+WINDOWS-CI-OBSERVED: supplied 2026-12-09 log: b1r5 11 regression tests passed,
+release v5.7.8 and official ZIP SHA verified, source checkout verified.
+FAILED/BLOCKED: missing legacy setup_cxfreeze.py, at Step 9 of b1r5.
+STATIC-VALIDATED: b1r6 17 local tests passed; 1 Windows-only test skipped.
+Fixtures cover both compiler layouts, stale setup, unsupported compiler,
+changed runtime markers and FFmpeg bundle, shared pins and output names.
+NOT YET VERIFIED: b1r6 actual tagged-source checkout and full guard execution
+on that checkout, Windows build, installer output, publication, GUI launch,
+settings migration, relocation, real installer upgrade and runtime containment.
+No official engine execution or support is claimed in this revision.
+
+Historical validation (b1r1–b1r5) follows:
+
 Builder kit b1r5 verification evidence (2026-11-10)
 ========================================================
 SOURCE-INSPECTED:  v5.6.0 Python/PySide6 source, constants, FFmpeg code,

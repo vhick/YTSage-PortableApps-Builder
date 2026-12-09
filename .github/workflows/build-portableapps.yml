@@ -89,7 +89,7 @@ jobs:
         run: |
           python scripts/validate.py stage
           if ($LASTEXITCODE -ne 0) { throw 'Stage static validation failed' }
-          $filename = "work/out/YTSagePortable_${env:YTSAGE_VERSION}_b1r5.zip"
+          $filename = "work/out/YTSagePortable_${env:YTSAGE_VERSION}_b1r6.zip"
           python scripts/validate.py zip --dest "$filename"
           if ($LASTEXITCODE -ne 0) { throw 'Independent ZIP verification failed' }
           if (-not (Test-Path -LiteralPath $filename -PathType Leaf)) { throw 'Verified ZIP missing after archive command' }
@@ -98,39 +98,39 @@ jobs:
       - name: Generate installer via pinned shared Portable Package Builder
         if: steps.existing.outputs.exists != 'true'
         id: installer
-        uses: vhick/Portable-Package-Builder@v1.0.0
+        uses: vhick/Portable-Package-Builder@8bb85bdd4c9f6a75920d626b99a67d77539b509a # v1.1.1
         with:
           source-dir: work/stage/YTSagePortable
           output-dir: work/installer
           engine: custom-nsis
-          running-exe: YTSagePortable.exe
+          running-exe: App\YTSage\YTSage.exe
           timeout-seconds: '900'
           package-revision: r1
       - name: Independently verify shared installer output
         if: steps.existing.outputs.exists != 'true'
         env:
-          INSTALLER_FILE: ${{ steps.installer.outputs.installer-file }}
-          INSTALLER_SHA: ${{ steps.installer.outputs.installer-sha256 }}
+          INSTALLER_FILE: ${{ steps.installer.outputs.custom-installer-file }}
+          INSTALLER_SHA: ${{ steps.installer.outputs.custom-installer-sha256 }}
         run: |
           ./scripts/validate_installer.ps1 -Path $env:INSTALLER_FILE -Sha256 $env:INSTALLER_SHA
       - name: Preview release and checksums using pinned shared publisher
         if: steps.existing.outputs.exists != 'true'
-        uses: vhick/portable-release-publisher@v1.1.1
+        uses: vhick/portable-release-publisher@cb64f86ac2d8c67506db5832de07f9ff58cbeaeb # v1.1.1
         with:
           files: work/out/*.zip;work/installer/*.paf.exe
           tag: ${{ steps.resolve.outputs.tag }}
-          release-title: YTSage ${{ steps.resolve.outputs.version }} PortableApps Community b1r5
+          release-title: YTSage ${{ steps.resolve.outputs.version }} PortableApps Community b1r6
           tag-prefix: portable-ytsage-
           keep-releases: '3'
           prune: 'false'
           dry-run: 'true'
       - name: Publish validated ZIP, installer and generated SHA256SUMS.txt
         if: steps.existing.outputs.exists != 'true'
-        uses: vhick/portable-release-publisher@v1.1.1
+        uses: vhick/portable-release-publisher@cb64f86ac2d8c67506db5832de07f9ff58cbeaeb # v1.1.1
         with:
           files: work/out/*.zip;work/installer/*.paf.exe
           tag: ${{ steps.resolve.outputs.tag }}
-          release-title: YTSage ${{ steps.resolve.outputs.version }} PortableApps Community b1r5
+          release-title: YTSage ${{ steps.resolve.outputs.version }} PortableApps Community b1r6
           tag-prefix: portable-ytsage-
           keep-releases: '3'
           prune: 'false'

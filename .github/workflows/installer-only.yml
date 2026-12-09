@@ -67,22 +67,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Original package structure/PE/hash inspection failed' }
       - name: Regenerate installer only via pinned shared Package Builder
         id: installer
-        uses: vhick/Portable-Package-Builder@v1.0.0
+        uses: vhick/Portable-Package-Builder@8bb85bdd4c9f6a75920d626b99a67d77539b509a # v1.1.1
         with:
           source-dir: work/repack/YTSagePortable
           output-dir: work/installer
           engine: custom-nsis
-          running-exe: YTSagePortable.exe
+          running-exe: App\YTSage\YTSage.exe
           timeout-seconds: '900'
           package-revision: ${{ inputs.new_package_revision }}
       - name: Verify freshly generated installer
         env:
-          INSTALLER_FILE: ${{ steps.installer.outputs.installer-file }}
-          INSTALLER_SHA: ${{ steps.installer.outputs.installer-sha256 }}
+          INSTALLER_FILE: ${{ steps.installer.outputs.custom-installer-file }}
+          INSTALLER_SHA: ${{ steps.installer.outputs.custom-installer-sha256 }}
         run: |
           ./scripts/validate_installer.ps1 -Path $env:INSTALLER_FILE -Sha256 $env:INSTALLER_SHA
       - name: Dry-run shared publisher
-        uses: vhick/portable-release-publisher@v1.1.1
+        uses: vhick/portable-release-publisher@cb64f86ac2d8c67506db5832de07f9ff58cbeaeb # v1.1.1
         with:
           files: work/from_release/*.zip;work/installer/*.paf.exe
           tag: ${{ steps.tag.outputs.tag }}
@@ -92,7 +92,7 @@ jobs:
           prune: 'false'
           dry-run: 'true'
       - name: Publish verified original ZIP plus newly generated installer
-        uses: vhick/portable-release-publisher@v1.1.1
+        uses: vhick/portable-release-publisher@cb64f86ac2d8c67506db5832de07f9ff58cbeaeb # v1.1.1
         with:
           files: work/from_release/*.zip;work/installer/*.paf.exe
           tag: ${{ steps.tag.outputs.tag }}
